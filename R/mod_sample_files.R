@@ -7,6 +7,7 @@
 #' @noRd
 #'
 #' @importFrom shiny NS tagList
+#' @importFrom tibble tribble
 mod_sample_files_ui <- function(id){
   ns <- NS(id)
   tagList(

@@ -3,7 +3,7 @@
 #' A utils function that extracts a help page and converts to HTML
 #'
 #' @return The HTML content of a help page
-#'
+#' @importFrom htmltools HTML
 #' @noRd
 help2html <- function(topic) {
     helpfile <- utils:::.getHelpFile(help(topic))

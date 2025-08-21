@@ -7,6 +7,7 @@
 #' @import shinydashboardPlus
 #' @import shinyWidgets
 #' @import waiter
+#' @import htmltools
 #' @noRd
 app_ui <- function(request) {
   tagList(useWaiter(),

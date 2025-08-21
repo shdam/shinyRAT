@@ -14,18 +14,21 @@ Imports:
     golem (>= 0.3.5),
     shiny (>= 1.7.2),
     shinyWidgets,
-    shinythemes,
     shinydashboard,
     shinydashboardPlus,
+    htmltools,
     waiter,
     spaceRAT,
     spaceRATScaffolds,
     openxlsx,
     pkgload,
-    magrittr
+    magrittr,
+    plotly,
+    methods,
+    utils
 Encoding: UTF-8
 LazyData: true
-RoxygenNote: 7.2.3
+RoxygenNote: 7.3.2
 Suggests: 
     spelling,
     testthat (>= 3.0.0)

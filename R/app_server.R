@@ -7,6 +7,8 @@
 #' @import spaceRAT
 #' @import magrittr
 #' @importFrom plotly ggplotly
+#' @importFrom methods is
+#' @importFrom utils capture.output help packageVersion read.csv read.delim
 #' @noRd
 app_server <- function(input, output, session) {
   # Your application server logic
