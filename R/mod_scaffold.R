@@ -80,16 +80,14 @@ mod_scaffold_server <- function(id, r){
                 output$scaffold <- renderUI({NULL})
             } else{
 
-
-                # Ensures plot is not regenerated twice
                 pheno <- reactive({
-                    if(is(r$sample_pheno, "NULL") | is(r$sample_colname, "NULL")) NULL
-                    else r$sample_pheno
+                  if (is(r$sample_pheno, "NULL")) NULL else r$sample_pheno
                 })
+                
                 colname <- reactive({
-                    if(is(r$sample_pheno, "NULL") | is(r$sample_colname, "NULL")) NULL
-                    else r$sample_colname
+                  if (is(r$sample_colname, "NULL")) "Classes" else r$sample_colname
                 })
+              
 
                 # Add sample to plot
                 sample_plot <- reactive({
