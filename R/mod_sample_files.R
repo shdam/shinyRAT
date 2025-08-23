@@ -53,7 +53,7 @@ mod_sample_files_server <- function(id, r){
                     tagAppendAttributes(class = 'error')
             })
         } else output$exprs_format <- renderUI({NULL})
-        # r$add_sample <- TRUE
+        r$add_sample <- TRUE
         })
     r$sample_pheno <- NULL
     r$add_pheno <- FALSE

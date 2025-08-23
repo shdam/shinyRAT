@@ -81,19 +81,39 @@ mod_sidebar_server <- function(id, r){
         })
     })
     # Plot title
-    observeEvent( r$sample_exprs, {
-        output$plot_title <- renderUI({
+    output$plot_title <- renderUI({
             textInput(
                 inputId = ns("title"),
                 label = "Plot title",
-                value = "Samples projected onto scaffold PCA"
+                value = r$title
             )})
+    
+    # Default titles for raw scaffolds
+    observeEvent(r$dimred, {
+      new_title <- switch(r$dimred,
+               "PCA"  = "Scaffold on PCA",
+               "UMAP" = "Scaffold on UMAP")
+
+      r$title <- new_title
     })
+    
+    # Default titles when sample is loaded
+    observeEvent({r$dimred; r$sample_exprs}, {
+
+      new_title <- if (!is.null(r$sample_exprs)){
+        switch(r$dimred,
+             "PCA"  = "Samples projected onto scaffold PCA",
+             "UMAP" = "Samples projected onto scaffold UMAP")}
+      
+      r$title <- new_title
+    })
+  
     observeEvent( input$title, {
         r$title <- input$title
         # Put here to delay plotting
-        r$add_sample <- TRUE
+        # r$add_sample <- TRUE
     })
+    
     # Pheno colnames
     observeEvent( r$sample_pheno, {
         if(!is(r$sample_pheno, "NULL")){

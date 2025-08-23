@@ -10,7 +10,15 @@
 mod_prediction_ui <- function(id){
   ns <- NS(id)
   tagList(
-
+    uiOutput(ns("distance_plot"), height = 500),
+    br(), br(),
+    tableOutput(ns("distance_table")),
+    br(), br(),
+    uiOutput(ns("probability_plot"), height = 500),
+    br(), br(),
+    tableOutput(ns("probability_table")),
+    br(), br(),
+    # uiOutput(ns("centroid_scaffold_plot"), height = 500)
   )
 }
 
@@ -20,6 +28,96 @@ mod_prediction_ui <- function(id){
 mod_prediction_server <- function(id, r){
   moduleServer( id, function(input, output, session){
     ns <- session$ns
+
+    observeEvent({r$sample_plot}, {
+        if(is(r$sample_plot, "NULL")) {
+            output$prediction <- renderUI({NULL})
+        }else{
+            predict <- spaceRAT::predictSample(projection = r$sample_plot)#$centroid_on_scaffold
+
+            dist_plot <- predict$distance_pheatmap
+            dist_table <- predict$distance_mat
+            prob_plot <- predict$probability_pheatmap
+            prob_table <- predict$probability_mat
+            # centroid_plot <- predict$centroid_on_scaffold
+
+            # Distance plot
+            output$distance_plot <- renderUI({
+                renderPlot({dist_plot})
+            })
+
+            # Distance table
+            output$distance_table <- renderUI({
+                tagList(
+                    # Download button stays above
+                    downloadButton(ns("download_dist_table"), "Download Table", style = "margin-bottom: 5px;"),
+
+                    # Scrollable table
+                    div(
+                        style = "height:200px; overflow-y: scroll;",
+                        tableOutput(ns("dist_table"))
+                    )
+                )
+            })
+
+            output$dist_table <- renderTable({
+                dist_table
+            })
+
+            output$download_dist_table <- downloadHandler(
+                filename = function() {
+                    paste0("distance_table_", Sys.Date(), ".xlsx")
+                },
+                content = function(file) {
+                    # Use the openxlsx package to write Excel files
+                    openxlsx::write.xlsx(dist_table, file)
+                }
+            )
+
+            # Probability plot
+            output$probability_plot <- renderUI({
+                renderPlot({prob_plot})
+            })
+
+            # Probability table
+            output$probability_table <- renderUI({
+                tagList(
+                    # Download button stays above
+                    downloadButton(ns("download_prob_table"), "Download Table", style = "margin-bottom: 5px;"),
+
+                    # Scrollable table
+                    div(
+                        style = "height:200px; overflow-y: scroll;",
+                        tableOutput(ns("prob_table"))
+                    )
+                )
+            })
+
+
+            output$prob_table <- renderTable({
+                prob_table
+            })
+
+            output$download_prob_table <- downloadHandler(
+                filename = function() {
+                    paste0("probability_table_", Sys.Date(), ".xlsx")
+                },
+                content = function(file) {
+                    # Use the openxlsx package to write Excel files
+                    openxlsx::write.xlsx(prob_table, file)
+                }
+            )
+
+
+
+            # output$centroid_scaffold_plot <- renderUI({
+            #     renderPlot({centroid_plot})
+            # })
+
+
+
+        }
+        })
 
   })
 }

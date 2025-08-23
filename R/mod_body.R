@@ -25,6 +25,11 @@ mod_body_ui <- function(id){
         collapsible = TRUE, width = 10, collapsed = TRUE,
         mod_loading_ui("loading_1")
     ),
+    box(
+      title = "Prediction", solidHeader = TRUE,
+      collapsible = TRUE, width = 10, collapsed = TRUE,
+      mod_prediction_ui("prediction_1")
+    ),
     uiOutput(ns("prediction_table")),
     box(
         title = "Scaffold description", solidHeader = TRUE,

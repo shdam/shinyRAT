@@ -53,6 +53,7 @@ mod_scaffold_server <- function(id, r){
           scaffold_plot <- reactive({
               spaceRAT::plotScaffold(
                   scaffold = r$new_scaffold,
+                  title = r$title, # HW
                   # title = r$scaffold_title,
                   # plot_mode = r$plot_mode,
                   # dims = r$dims,
@@ -83,31 +84,64 @@ mod_scaffold_server <- function(id, r){
                 pheno <- reactive({
                   if (is(r$sample_pheno, "NULL")) NULL else r$sample_pheno
                 })
-                
+
                 colname <- reactive({
                   if (is(r$sample_colname, "NULL")) "Classes" else r$sample_colname
                 })
-              
+
 
                 # Add sample to plot
-                sample_plot <- reactive({
-                    spaceRAT::projectSample(
-                        scaffold = r$scaffold,
-                        sample = r$sample_exprs,
-                        pheno = pheno(),
-                        colname = colname(),
-                        title = r$title
-                    )
+                # sample_plot <- reactive({
+                #     spaceRAT::projectSample(
+                #         scaffold = r$scaffold,
+                #         sample = r$sample_exprs,
+                #         pheno = pheno(),
+                #         colname = colname(),
+                #         title = r$title,
+                #         subset_intersection = TRUE,
+                #         dimred = r$dimred # I ADDED THIS
+                #     )
+                # })
+                #
+                # r$sample_plot <- sample_plot
+
+                sample_plot <- spaceRAT::projectSample(
+                  scaffold = r$scaffold,
+                  sample = r$sample_exprs,
+                  pheno = pheno(),
+                  colname = colname(),
+                  title = r$title,
+                  subset_intersection = TRUE,
+                  dimred = r$dimred
+                )
+
+
+
+                # print('Start')
+                # print(sample_plot)
+                # print('End')
+
+                r$sample_plot <- sample_plot
+
+                # print('Start')
+                # print(r$sample_plot$colnames)
+                # print('End')
+
+                sample_plot_reactive <- reactive({
+                  sample_plot
                 })
+
                 if(r$interactive){
                     output$scaffold <- renderUI({
-                        plotly::ggplotly(sample_plot())
+                        plotly::ggplotly(sample_plot_reactive())
                     })
                 } else{
                     output$scaffold <- renderUI({
-                        renderPlot({sample_plot()})
+                        renderPlot({sample_plot_reactive()})
                     })
                 }
+
+
             }
         })
   })
