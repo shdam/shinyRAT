@@ -75,7 +75,7 @@ mod_scaffold_server <- function(id, r){
     })
 
         # Plot sample ----
-        observeEvent({r$add_sample; r$scaffold; r$interactive}, {
+        observeEvent({r$add_sample; r$scaffold; r$interactive; r$subset_intersection}, {
             # r$plot_sample <- input$plot_sample
             if(is(r$scaffold, "NULL")){# | is(input$plot_sample, "NULL")){
                 output$scaffold <- renderUI({NULL})
@@ -89,47 +89,17 @@ mod_scaffold_server <- function(id, r){
                   if (is(r$sample_colname, "NULL")) "Classes" else r$sample_colname
                 })
 
-
-                # Add sample to plot
-                # sample_plot <- reactive({
-                #     spaceRAT::projectSample(
-                #         scaffold = r$scaffold,
-                #         sample = r$sample_exprs,
-                #         pheno = pheno(),
-                #         colname = colname(),
-                #         title = r$title,
-                #         subset_intersection = TRUE,
-                #         dimred = r$dimred # I ADDED THIS
-                #     )
-                # })
-                #
-                # r$sample_plot <- sample_plot
-
-                sample_plot <- spaceRAT::projectSample(
+                sample_plot_reactive <- reactive({spaceRAT::projectSample(
                   scaffold = r$scaffold,
                   sample = r$sample_exprs,
                   pheno = pheno(),
                   colname = colname(),
                   title = r$title,
-                  subset_intersection = TRUE,
+                  subset_intersection = r$subset_intersection,
                   dimred = r$dimred
-                )
+                )})
 
-
-
-                # print('Start')
-                # print(sample_plot)
-                # print('End')
-
-                r$sample_plot <- sample_plot
-
-                # print('Start')
-                # print(r$sample_plot$colnames)
-                # print('End')
-
-                sample_plot_reactive <- reactive({
-                  sample_plot
-                })
+                r$sample_plot <- sample_plot_reactive
 
                 if(r$interactive){
                     output$scaffold <- renderUI({

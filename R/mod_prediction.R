@@ -14,6 +14,7 @@ mod_prediction_ui <- function(id){
     br(), br(),
     tableOutput(ns("distance_table")),
     br(), br(),
+    uiOutput(ns("temperature")),
     uiOutput(ns("probability_plot"), height = 500),
     br(), br(),
     tableOutput(ns("probability_table")),
@@ -29,11 +30,22 @@ mod_prediction_server <- function(id, r){
   moduleServer( id, function(input, output, session){
     ns <- session$ns
 
-    observeEvent({r$sample_plot}, {
-        if(is(r$sample_plot, "NULL")) {
+    output$temperature <- renderUI({
+        numericInput(
+            inputId = ns("temperature"),
+            label   = "Temperature",
+            value   = 1e4,
+            min     = 0,
+            step    = 5000
+        )
+    })
+
+    observeEvent({r$sample_plot; input$temperature}, {
+        if(is(r$sample_plot(), "NULL")) {
             output$prediction <- renderUI({NULL})
         }else{
-            predict <- spaceRAT::predictSample(projection = r$sample_plot)#$centroid_on_scaffold
+            predict <- spaceRAT::predictSample(projection = r$sample_plot(),
+                                               temperature = input$temperature)
 
             dist_plot <- predict$distance_pheatmap
             dist_table <- predict$distance_mat

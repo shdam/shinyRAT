@@ -29,6 +29,8 @@ mod_sidebar_ui <- function(id){
     #         "refseq_mrna", "entrez", "hgnc_symbol"),
     #     selected = "ensembl_gene"
     # ),
+    uiOutput(ns("subset_intersection_ui")),
+    uiOutput(ns("subset_intersection_info")),
     uiOutput(ns("dimred")),
     uiOutput(ns("classes")),
     mod_sample_files_ui("sample_files_1"),
@@ -66,6 +68,32 @@ mod_sidebar_server <- function(id, r){
     observeEvent( input$interactive, {
         r$interactive <- input$interactive
     })
+
+    output$subset_intersection_ui <- renderUI({
+        req(r$sample_exprs)   # ensures not NULL
+        checkboxInput(
+            inputId = ns("subset_intersection"),
+            label   = "Subset interaction",
+            value   = FALSE
+        )
+    })
+
+    observeEvent(input$subset_intersection, {
+        r$subset_intersection <- input$subset_intersection
+    })
+
+    output$subset_intersection_info <- renderUI({
+        req(r$sample_exprs)
+        shinyWidgets::dropdownButton(
+            inline = TRUE,
+            size = "xs",
+            circle = TRUE,
+            # status = "danger",
+            icon = icon("info"), width = "500px",
+            tooltip = shinyWidgets::tooltipOptions(title = "Rebuild the scaffold on the overlapping genes between scaffold and sample.")
+        )
+    })
+
     observeEvent( input$colname, {
         # Two versions to prevent double plotting
         r$sample_colname <- r$colname <- input$colname
@@ -80,6 +108,7 @@ mod_sidebar_server <- function(id, r){
                 selected = r$dimred)
         })
     })
+
     # Plot title
     output$plot_title <- renderUI({
             textInput(
@@ -87,7 +116,7 @@ mod_sidebar_server <- function(id, r){
                 label = "Plot title",
                 value = r$title
             )})
-    
+
     # Default titles for raw scaffolds
     observeEvent(r$dimred, {
       new_title <- switch(r$dimred,
@@ -96,7 +125,7 @@ mod_sidebar_server <- function(id, r){
 
       r$title <- new_title
     })
-    
+
     # Default titles when sample is loaded
     observeEvent({r$dimred; r$sample_exprs}, {
 
@@ -104,16 +133,16 @@ mod_sidebar_server <- function(id, r){
         switch(r$dimred,
              "PCA"  = "Samples projected onto scaffold PCA",
              "UMAP" = "Samples projected onto scaffold UMAP")}
-      
+
       r$title <- new_title
     })
-  
+
     observeEvent( input$title, {
         r$title <- input$title
         # Put here to delay plotting
         # r$add_sample <- TRUE
     })
-    
+
     # Pheno colnames
     observeEvent( r$sample_pheno, {
         if(!is(r$sample_pheno, "NULL")){
@@ -149,6 +178,12 @@ mod_sidebar_server <- function(id, r){
             ))
         } else{output$classes <- NULL; r$classes <- r$all_classes}
 
+    })
+
+    observeEvent( input$title, {
+        r$title <- input$title
+        # Put here to delay plotting
+        # r$add_sample <- TRUE
     })
 
 

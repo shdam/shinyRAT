@@ -14,7 +14,7 @@ mod_space_ui <- function(id){
       inputId = ns("space"),
       label = "Select scaffold:",
       choices = spaceRATScaffolds::listScaffolds(),
-      selected = spaceRATScaffolds::listScaffolds()[3]
+      selected = spaceRATScaffolds::listScaffolds()[4]
     )
   )
 }
