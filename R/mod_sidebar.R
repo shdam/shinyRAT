@@ -32,12 +32,15 @@ mod_sidebar_ui <- function(id){
     uiOutput(ns("subset_intersection_ui")),
     uiOutput(ns("subset_intersection_info")),
     uiOutput(ns("dimred")),
+    uiOutput(ns("dim1")),
+    uiOutput(ns("dim2")),
     uiOutput(ns("classes")),
     mod_sample_files_ui("sample_files_1"),
     uiOutput(ns("pheno_colname")),
     uiOutput(ns("plot_title")),
-    # br(),
-    downloadButton(ns("saveScaffold"), "Download Scaffold"),
+    br(),
+    uiOutput(ns("saveScaffold_ui")),
+    br(),
     uiOutput(ns("saveProjection_ui")),
     # downloadButton(ns("saveProjection_ui"), "Download Projection"),
     textOutput(ns("plotname"))
@@ -67,6 +70,7 @@ mod_sidebar_server <- function(id, r){
     observeEvent( input$dimred, {
         r$dimred <- input$dimred
     })
+
     observeEvent( input$interactive, {
         r$interactive <- input$interactive
     })
@@ -110,6 +114,47 @@ mod_sidebar_server <- function(id, r){
                 selected = r$dimred)
         })
     })
+
+    # observeEvent( {r$dimred}, {
+        # if (toupper(r$dimred) == "PCA"){
+
+    # Dimensions
+    output$dim1 <- renderUI({
+        if (is.null(r$dimred)) return(NULL)
+        if (!is.character(r$dimred)) return(NULL)
+        if (toupper(r$dimred) != "PCA") return(NULL)
+
+        selectInput(
+            inputId = ns("dim1"),
+            label   = "Principal component (X-axis)",
+            choices = 1:10,
+            selected = 1
+        )
+    })
+
+    observeEvent(input$dim1, {
+        r$dim1 <- input$dim1
+    })
+
+    output$dim2 <- renderUI({
+        if (is.null(r$dimred)) return(NULL)
+        if (!is.character(r$dimred)) return(NULL)
+        if (toupper(r$dimred) != "PCA") return(NULL)
+
+        selectInput(
+            inputId = ns("dim2"),
+            label   = "Principal component (Y-axis)",
+            choices = 1:10,
+            selected = 2
+        )
+    })
+
+    observeEvent(input$dim2, {
+        r$dim2 <- input$dim2
+    })
+
+
+
 
     # Plot title
     output$plot_title <- renderUI({
@@ -190,20 +235,32 @@ mod_sidebar_server <- function(id, r){
 
 
     # Press save ----
-    output$saveScaffold <- downloadHandler(
-            filename = function() {
-                paste0("scaffold_", Sys.Date(), ".png")
-            },
-            content = function(file) {
-                ggplot2::ggsave(filename = file,
-                                plot = r$scaffold_plot,
-                                width = 12, height = 8)
-            }
+
+    output$saveScaffold_ui <- renderUI({
+        div(
+            style = "display: flex; justify-content: center; margin-top: 10px;",
+            downloadButton(ns("saveScaffold"), "Download Scaffold",
+                           style = "background-color: white; color: #333333; border: 1px solid #333333; padding: 8px 15px; border-radius: 5px;")
         )
+    })
+
+    output$saveScaffold <- downloadHandler(filename = function() {
+        paste0("scaffold_", Sys.Date(), ".png")
+    },
+    content = function(file) {
+        ggplot2::ggsave(filename = file,
+                        plot = r$scaffold_plot,
+                        width = 12, height = 8)
+    }
+    )
 
     output$saveProjection_ui <- renderUI({
         req(r$sample_exprs)   # ensures not NULL
-        downloadButton(ns("saveProjection"), "Download Projection")
+        div(
+            style = "display: flex; justify-content: center; margin-top: 10px;",
+            downloadButton(ns("saveProjection"), "Download Projection",
+                           style = "background-color: white; color: #333333; border: 1px solid #333333; padding: 8px 15px; border-radius: 5px;")
+            )
     })
 
     output$saveProjection <- downloadHandler(filename = function() {

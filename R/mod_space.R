@@ -38,8 +38,7 @@ mod_space_server <- function(id, r){
             r$data <- "exprs"
             r$new_scaffold <- r$scaffold
             r$dimred <- "PCA"
-            r$dimreds <- toupper(
-                c("pca", "umap")[c("pca", "umap") %in% names(r$scaffold)])
+            r$dimreds <- toupper(c("pca", "umap"))#[c("pca", "umap") %in% names(r$scaffold)])
 
         })
     })

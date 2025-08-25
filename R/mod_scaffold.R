@@ -45,20 +45,28 @@ mod_scaffold_server <- function(id, r){
 
 
         # Scaffold plot ----
-    observeEvent({r$new_scaffold; r$interactive; r$title}, {
+    observeEvent({r$new_scaffold; r$interactive; r$title; r$dim1; r$dim2}, {
 
       if(is(r$new_scaffold, "NULL")) {
         output$scaffold <- renderUI({NULL})
       }else if(!r$add_sample){
           scaffold_plot <- reactive({
+
+              dims <- if (toupper(r$dimred) == "PCA") {
+                  c(as.numeric(r$dim1), as.numeric(r$dim2))
+              } else {
+                  c(1, 2)  # fixed for UMAP
+              }
+
               spaceRAT::plotScaffold(
                   scaffold = r$new_scaffold,
                   title = r$title, # HW
                   # title = r$scaffold_title,
                   # plot_mode = r$plot_mode,
-                  # dims = r$dims,
+                  dims = dims,
                   dimred = r$dimred
               )
+
            })
           if(r$interactive){
               output$scaffold <- renderUI({
@@ -76,7 +84,7 @@ mod_scaffold_server <- function(id, r){
     })
 
         # Plot sample ----
-        observeEvent({r$add_sample; r$scaffold; r$interactive; r$subset_intersection; r$title}, {
+        observeEvent({r$add_sample; r$scaffold; r$interactive; r$subset_intersection; r$title; r$dim1; r$dim2}, {
             # r$plot_sample <- input$plot_sample
             if(is(r$scaffold, "NULL")){# | is(input$plot_sample, "NULL")){
                 output$scaffold <- renderUI({NULL})
@@ -97,6 +105,7 @@ mod_scaffold_server <- function(id, r){
                   colname = colname(),
                   title = r$title,
                   subset_intersection = r$subset_intersection,
+                  dims = c(as.numeric(r$dim1), as.numeric(r$dim2)),
                   dimred = r$dimred
                 )})
 
