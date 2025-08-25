@@ -36,7 +36,7 @@ mod_prediction_server <- function(id, r){
             label   = "Temperature",
             value   = 1e4,
             min     = 0,
-            step    = 5000
+            step    = 2000
         )
     })
 

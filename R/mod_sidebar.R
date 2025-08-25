@@ -36,8 +36,10 @@ mod_sidebar_ui <- function(id){
     mod_sample_files_ui("sample_files_1"),
     uiOutput(ns("pheno_colname")),
     uiOutput(ns("plot_title")),
-    br(),
-    uiOutput(ns("save")),
+    # br(),
+    downloadButton(ns("saveScaffold"), "Download Scaffold"),
+    uiOutput(ns("saveProjection_ui")),
+    # downloadButton(ns("saveProjection_ui"), "Download Projection"),
     textOutput(ns("plotname"))
 
   )
@@ -188,13 +190,32 @@ mod_sidebar_server <- function(id, r){
 
 
     # Press save ----
-    observeEvent( input$savePlot, {
-      r$savePlot <- input$savePlot
-      r$format <- input$format
-      r$height <- input$height
-      r$width <- input$width
-      r$plotname <- "plot_spaceRAT"
+    output$saveScaffold <- downloadHandler(
+            filename = function() {
+                paste0("scaffold_", Sys.Date(), ".png")
+            },
+            content = function(file) {
+                ggplot2::ggsave(filename = file,
+                                plot = r$scaffold_plot,
+                                width = 12, height = 8)
+            }
+        )
+
+    output$saveProjection_ui <- renderUI({
+        req(r$sample_exprs)   # ensures not NULL
+        downloadButton(ns("saveProjection"), "Download Projection")
     })
+
+    output$saveProjection <- downloadHandler(filename = function() {
+            paste0("projection_", Sys.Date(), ".png")
+        },
+        content = function(file) {
+            ggplot2::ggsave(filename = file,
+                            plot = r$sample_plot(),
+                            width = 12, height = 8)
+        }
+        )
+
     # Print filename ----
     output$plotname <- renderText({
       if (is.null(r$plotname) ){

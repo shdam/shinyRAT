@@ -45,7 +45,7 @@ mod_scaffold_server <- function(id, r){
 
 
         # Scaffold plot ----
-    observeEvent({r$new_scaffold; r$interactive}, {
+    observeEvent({r$new_scaffold; r$interactive; r$title}, {
 
       if(is(r$new_scaffold, "NULL")) {
         output$scaffold <- renderUI({NULL})
@@ -69,13 +69,14 @@ mod_scaffold_server <- function(id, r){
                   renderPlot({scaffold_plot()})
               })
           }
+          r$scaffold_plot <- scaffold_plot()
 
       }
         waiter_hide()
     })
 
         # Plot sample ----
-        observeEvent({r$add_sample; r$scaffold; r$interactive; r$subset_intersection}, {
+        observeEvent({r$add_sample; r$scaffold; r$interactive; r$subset_intersection; r$title}, {
             # r$plot_sample <- input$plot_sample
             if(is(r$scaffold, "NULL")){# | is(input$plot_sample, "NULL")){
                 output$scaffold <- renderUI({NULL})
@@ -110,7 +111,6 @@ mod_scaffold_server <- function(id, r){
                         renderPlot({sample_plot_reactive()})
                     })
                 }
-
 
             }
         })
