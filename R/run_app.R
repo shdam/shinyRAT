@@ -9,7 +9,9 @@
 #' @importFrom golem with_golem_options
 run_app <- function(
   onStart = NULL,
-  options = list(),
+  options = list(
+      # launch.browser = TRUE # Remove if browser should be launched in new windows
+      ),
   enableBookmarking = NULL,
   uiPattern = "/",
   ...

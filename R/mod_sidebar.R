@@ -40,10 +40,11 @@ mod_sidebar_ui <- function(id){
     uiOutput(ns("plot_title")),
     br(),
     uiOutput(ns("saveScaffold_ui")),
-    br(),
     uiOutput(ns("saveProjection_ui")),
-    # downloadButton(ns("saveProjection_ui"), "Download Projection"),
-    textOutput(ns("plotname"))
+    br(),
+    textOutput(ns("plotname")),
+    br(),
+    mod_download_script_ui("download_script_1")
 
   )
 }

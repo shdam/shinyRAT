@@ -30,6 +30,19 @@ app_server <- function(input, output, session) {
   mod_welcome_server("welcome_1", r = r)
   mod_info_server("info_1", r = r)
   mod_prediction_server("prediction_1", r = r)
+  mod_download_script_server(
+      "download_script_1", r = r
+      # scaffold = r$scaffold,
+      # sample_exprs = r$sample_exprs,
+      # pheno = pheno(),
+      # colname = colname(),
+      # title = r$title,
+      # subset_intersection = r$subset_intersection,
+      # dim1 = as.numeric(r$dim1),
+      # dim2 = as.numeric(r$dim2),
+      # dimred = r$dimred
+  )
+
 
   observeEvent(input$projection, {
       shinydashboardPlus::updateSidebar(id = "sidebar")

@@ -70,11 +70,11 @@ mod_scaffold_server <- function(id, r){
            })
           if(r$interactive){
               output$scaffold <- renderUI({
-                  plotly::ggplotly(scaffold_plot())
+                  plotly::ggplotly(scaffold_plot(), width = "1000", height = "800")
               })
           } else{
               output$scaffold <- renderUI({
-                  renderPlot({scaffold_plot()})
+                  renderPlot({scaffold_plot()}, width = 1000, height = 800)
               })
           }
           r$scaffold_plot <- scaffold_plot()
@@ -113,11 +113,11 @@ mod_scaffold_server <- function(id, r){
 
                 if(r$interactive){
                     output$scaffold <- renderUI({
-                        plotly::ggplotly(sample_plot_reactive())
+                        plotly::ggplotly(sample_plot_reactive(), width = "1000", height = "800")
                     })
                 } else{
                     output$scaffold <- renderUI({
-                        renderPlot({sample_plot_reactive()})
+                        renderPlot({sample_plot_reactive()}, width = 1000, height = 800)
                     })
                 }
 
